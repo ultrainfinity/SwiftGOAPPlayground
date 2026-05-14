@@ -1,4 +1,5 @@
 {
+  "originHash" : "beaacffc1067f74038fe393b0b9161c302d7816ed1ee35b4b3514db4a4573fd2",
   "pins" : [
     {
       "identity" : "swiftgoap",
@@ -10,5 +11,5 @@
       }
     }
   ],
-  "version" : 2
+  "version" : 3
 }

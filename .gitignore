@@ -2,15 +2,20 @@
 xcuserdata/
 *.xcuserstate
 *.xcuserdatad/
-.swiftpm/xcode
 
 # Build outputs
-.build/
+build/
 DerivedData/
+.build/
 *.hmap
 *.ipa
 *.dSYM.zip
 *.dSYM
+
+# SwiftPM
+.swiftpm/
+Packages/
+Package.pins
 
 # macOS
 .DS_Store
