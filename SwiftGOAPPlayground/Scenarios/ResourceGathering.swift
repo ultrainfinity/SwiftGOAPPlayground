@@ -66,7 +66,14 @@ struct ResourceGatheringView: View {
             goalLabel: "Wood ≥ \(goalWood)",
             goalIcon: "tree.fill",
             goalTint: .green,
-            tagline: "Numeric goal: stack enough wood. With an axe and a route to the forest, chopping is cheap; without, the planner falls back to foraging."
+            tagline: "Numeric goal: stack enough wood. With an axe and a route to the forest, chopping is cheap; without, the planner falls back to foraging.",
+            visualizer: {
+                VisualizerScreen(
+                    title: "Resource Gathering",
+                    start: state, goal: goal, actions: actions,
+                    summarize: richSummary
+                )
+            }
         ) {
             VStack(alignment: .leading, spacing: 12) {
                 Text("World").font(.headline)
@@ -143,4 +150,12 @@ func describeValue(_ v: StateValue) -> String {
 
 func formatNumber(_ d: Double) -> String {
     d.rounded() == d ? String(Int(d)) : String(format: "%.2f", d)
+}
+
+/// Compact one-line summary of a RichWorldState for use in the search-trace
+/// visualizer. Sorts keys for determinism.
+func richSummary(_ s: RichWorldState) -> String {
+    s.values.sorted { $0.key < $1.key }
+        .map { "\($0.key)=\(describeValue($0.value))" }
+        .joined(separator: " · ")
 }

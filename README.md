@@ -4,18 +4,34 @@ An interactive iOS / iPadOS app that visualises how [SwiftGOAP](https://github.c
 
 ## What's inside
 
-Three scenarios, each demonstrating a different feature of SwiftGOAP:
+**Five scenarios**, each demonstrating a different feature of SwiftGOAP:
 
+- **Hello GOAP** — the smallest possible demo. Two facts, two actions, one goal. The "if you understand this, you understand GOAP" starter.
 - **F.E.A.R. Combat** — the canonical Jeff Orkin example with `BooleanWorldState`. Pick up a gun, load it, optionally take cover, shoot. Flip *Has gun* off and watch a four-step plan materialise; flip *At cover* on and the planner swaps in a cheaper "snipe from cover" action.
 - **Resource Gathering** — `RichWorldState` with numeric facts. Set "Wood ≥ 5" as a goal and watch the agent figure out whether to buy an axe, walk to the forest, and chop, or just forage if cheaper.
 - **Survival Loop** — three competing goals (hunger, thirst, fatigue) with dynamic priorities. Switch between `.priority` and `.maxUtility` selection strategies and compare the choices the planner makes.
+- **Dungeon Explorer** — uses SwiftGOAP's `actionsFor:` closure. "Walk to room X" actions are generated **per-state** based on the current room's neighbours — no precomputed action grid.
 
-Each scenario has three panels:
+Each scenario has four panels:
 - **World** — toggles, steppers, sliders for the current state.
 - **Plan** — the live `GOAPPlan` with step count, total cost, and the action sequence.
+- **A\* search visualizer** — a navigation link at the bottom of every scenario takes you to a chronological log of every state the planner expanded, with stats (expansions, max frontier size, closed-set size, wall-clock time), parent links, and on-path highlighting. **The point: make A\* not magic.**
 - **Action library** — every action available to the planner, with preconditions, effects, and cost spelled out.
 
 Plans recompute on every state change — no "run planning" button. The search is fast enough (microseconds) to do on every edit.
+
+### A\* search visualizer
+
+The visualizer is built on a `TracedPlanner` — an algorithmically-identical reimplementation of `GOAPPlanner` (closed set + reopen-on-better-g) that records every event:
+
+- `start` — initial state enqueued
+- `enqueued` — successor relaxed (gScore improved)
+- `reopened` — closed state re-entered after a strictly cheaper path was found
+- `expanded` — state dequeued and its successors generated
+- `goal!` — search terminated on a state satisfying the goal
+- `no plan` — frontier exhausted without finding the goal
+
+Each row shows g-score, f-score, depth, parent index, and a compact state summary. Rows on the final plan path are highlighted; dead ends are dimmed. Useful for: explaining the cost of an inadmissible heuristic, debugging surprise re-expansions, comparing scenario complexity.
 
 ## Running
 
@@ -47,15 +63,21 @@ SwiftGOAPPlayground/
 ├── project.yml                       # xcodegen spec — regenerate proj if needed
 ├── SwiftGOAPPlayground/              # App sources
 │   ├── SwiftGOAPPlaygroundApp.swift  # @main
-│   ├── ContentView.swift             # scenario picker
+│   ├── ContentView.swift             # scenario picker (5 entries)
+│   ├── Models/
+│   │   └── TracedPlanner.swift       # A* with per-step trace recording
 │   ├── Scenarios/
+│   │   ├── HelloGOAP.swift           # 2 facts, 2 actions, 1 goal
 │   │   ├── FEARCombat.swift          # BooleanWorldState
 │   │   ├── ResourceGathering.swift   # RichWorldState + numeric goal
-│   │   └── Survival.swift            # multi-goal + GoalSelectionStrategy
+│   │   ├── Survival.swift            # multi-goal + GoalSelectionStrategy
+│   │   └── DungeonExplorer.swift     # actionsFor: dynamic action set
 │   ├── Views/
-│   │   ├── ScenarioDetail.swift      # shared layout
+│   │   ├── ScenarioDetail.swift      # shared layout shell
 │   │   ├── PlanCard.swift            # plan timeline display
-│   │   └── ActionLibrary.swift       # action reference list
+│   │   ├── ActionLibrary.swift       # action reference list
+│   │   ├── VisualizerScreen.swift    # runs TracedPlanner, renders TraceView
+│   │   └── TraceView.swift           # stats card + chronological event log
 │   ├── Assets.xcassets/              # AccentColor + AppIcon
 │   └── Preview Content/              # SwiftUI #Preview assets
 └── README.md

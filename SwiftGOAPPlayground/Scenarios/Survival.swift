@@ -93,7 +93,18 @@ struct SurvivalView: View {
             goalLabel: result?.goal.name ?? "No achievable goal",
             goalIcon: "heart.fill",
             goalTint: .pink,
-            tagline: "Three competing goals, dynamic priorities. Switch the selection strategy to compare first-achievable vs. best-utility planning."
+            tagline: "Three competing goals, dynamic priorities. Switch the selection strategy to compare first-achievable vs. best-utility planning.",
+            visualizer: {
+                // Visualizer traces the search for whichever goal the strategy
+                // currently picks. If no goal is achievable, fall back to the
+                // first declared one so we at least show a "no plan" trace.
+                let activeGoal = result?.goal.conditions ?? goals.first!.conditions
+                return VisualizerScreen(
+                    title: "Survival · \(result?.goal.name ?? "no plan")",
+                    start: state, goal: activeGoal, actions: actions,
+                    summarize: richSummary
+                )
+            }
         ) {
             VStack(alignment: .leading, spacing: 14) {
                 Text("Stats").font(.headline)

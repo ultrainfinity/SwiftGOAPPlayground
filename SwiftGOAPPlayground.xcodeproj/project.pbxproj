@@ -9,10 +9,15 @@
 /* Begin PBXBuildFile section */
 		2296966C67C282254BDFA206 /* ActionLibrary.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0D90BA21082F55024BE14CB3 /* ActionLibrary.swift */; };
 		2888099CB94C0F2D3A69BD3C /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = A47975538DDE84F05213D212 /* Assets.xcassets */; };
+		3B1219E84496CAAA5A84B19C /* HelloGOAP.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0635F36E4E05599E7800179 /* HelloGOAP.swift */; };
+		459EDD666136E5A8021A7A4B /* VisualizerScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 22D7F8C206B81A72437CDD46 /* VisualizerScreen.swift */; };
 		47C040247A59FDDB3D813CB0 /* FEARCombat.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8469D30F4B3ED092848F7EA6 /* FEARCombat.swift */; };
 		56DCDC07AA4FAE955BCC2690 /* SwiftGOAP in Frameworks */ = {isa = PBXBuildFile; productRef = 50D8E736AEA9C280A4B19B89 /* SwiftGOAP */; };
 		76138E439BCBB9A822280E78 /* PlanCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = E58FF2351F3F1506BCF8B453 /* PlanCard.swift */; };
+		78DD4AD6DC2B1FA12A3AA5BB /* DungeonExplorer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4E255A16096EBEABE347CCC0 /* DungeonExplorer.swift */; };
+		86917ACC8FDFAA0885DAC8BA /* TracedPlanner.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A216603506C46E67439B725 /* TracedPlanner.swift */; };
 		8712CF952911F7A7EAE95D50 /* SwiftGOAPPlaygroundApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 16B177FA55CC30D6DFA74BCD /* SwiftGOAPPlaygroundApp.swift */; };
+		B78B7B7F7C2BCE4F7137D138 /* TraceView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 07BA5501FC4E7D85386968BC /* TraceView.swift */; };
 		D6DF3757A2C028A04ACF1AEB /* ScenarioDetail.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0E37332334BDD68CE0DC0F36 /* ScenarioDetail.swift */; };
 		D81D5F4178AA45A0991E1C1B /* ResourceGathering.swift in Sources */ = {isa = PBXBuildFile; fileRef = 086C9E5CFFBC73E15EB13C4B /* ResourceGathering.swift */; };
 		DF52EF3800356CA4BA1266D3 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0FD165B978DD705BEC9D2DD7 /* ContentView.swift */; };
@@ -21,13 +26,18 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		07BA5501FC4E7D85386968BC /* TraceView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TraceView.swift; sourceTree = "<group>"; };
 		086C9E5CFFBC73E15EB13C4B /* ResourceGathering.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ResourceGathering.swift; sourceTree = "<group>"; };
 		0D90BA21082F55024BE14CB3 /* ActionLibrary.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActionLibrary.swift; sourceTree = "<group>"; };
 		0E37332334BDD68CE0DC0F36 /* ScenarioDetail.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScenarioDetail.swift; sourceTree = "<group>"; };
 		0FD165B978DD705BEC9D2DD7 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
 		16B177FA55CC30D6DFA74BCD /* SwiftGOAPPlaygroundApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SwiftGOAPPlaygroundApp.swift; sourceTree = "<group>"; };
+		22D7F8C206B81A72437CDD46 /* VisualizerScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VisualizerScreen.swift; sourceTree = "<group>"; };
+		4E255A16096EBEABE347CCC0 /* DungeonExplorer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DungeonExplorer.swift; sourceTree = "<group>"; };
 		5F333E9BF1585B0158AF84C4 /* SwiftGOAPPlayground.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = SwiftGOAPPlayground.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		8469D30F4B3ED092848F7EA6 /* FEARCombat.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FEARCombat.swift; sourceTree = "<group>"; };
+		8A216603506C46E67439B725 /* TracedPlanner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TracedPlanner.swift; sourceTree = "<group>"; };
+		A0635F36E4E05599E7800179 /* HelloGOAP.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HelloGOAP.swift; sourceTree = "<group>"; };
 		A47975538DDE84F05213D212 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		B5E18184A1E8814386BD4F8C /* Survival.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Survival.swift; sourceTree = "<group>"; };
 		C9FB0D2B8628B61E5A8DBDA0 /* Preview Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = "Preview Assets.xcassets"; sourceTree = "<group>"; };
@@ -46,6 +56,14 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
+		1EE4F454A9A9C460059EEDAB /* Models */ = {
+			isa = PBXGroup;
+			children = (
+				8A216603506C46E67439B725 /* TracedPlanner.swift */,
+			);
+			path = Models;
+			sourceTree = "<group>";
+		};
 		3450150B68D38E91CBCD9D1E /* Products */ = {
 			isa = PBXGroup;
 			children = (
@@ -68,6 +86,7 @@
 				A47975538DDE84F05213D212 /* Assets.xcassets */,
 				0FD165B978DD705BEC9D2DD7 /* ContentView.swift */,
 				16B177FA55CC30D6DFA74BCD /* SwiftGOAPPlaygroundApp.swift */,
+				1EE4F454A9A9C460059EEDAB /* Models */,
 				A46A8A1C9661148F382F4751 /* Preview Content */,
 				C718FF4F5EE6A50FA34B057B /* Scenarios */,
 				A0CFC30581A040D331000D2E /* Views */,
@@ -81,6 +100,8 @@
 				0D90BA21082F55024BE14CB3 /* ActionLibrary.swift */,
 				E58FF2351F3F1506BCF8B453 /* PlanCard.swift */,
 				0E37332334BDD68CE0DC0F36 /* ScenarioDetail.swift */,
+				07BA5501FC4E7D85386968BC /* TraceView.swift */,
+				22D7F8C206B81A72437CDD46 /* VisualizerScreen.swift */,
 			);
 			path = Views;
 			sourceTree = "<group>";
@@ -96,7 +117,9 @@
 		C718FF4F5EE6A50FA34B057B /* Scenarios */ = {
 			isa = PBXGroup;
 			children = (
+				4E255A16096EBEABE347CCC0 /* DungeonExplorer.swift */,
 				8469D30F4B3ED092848F7EA6 /* FEARCombat.swift */,
+				A0635F36E4E05599E7800179 /* HelloGOAP.swift */,
 				086C9E5CFFBC73E15EB13C4B /* ResourceGathering.swift */,
 				B5E18184A1E8814386BD4F8C /* Survival.swift */,
 			);
@@ -182,12 +205,17 @@
 			files = (
 				2296966C67C282254BDFA206 /* ActionLibrary.swift in Sources */,
 				DF52EF3800356CA4BA1266D3 /* ContentView.swift in Sources */,
+				78DD4AD6DC2B1FA12A3AA5BB /* DungeonExplorer.swift in Sources */,
 				47C040247A59FDDB3D813CB0 /* FEARCombat.swift in Sources */,
+				3B1219E84496CAAA5A84B19C /* HelloGOAP.swift in Sources */,
 				76138E439BCBB9A822280E78 /* PlanCard.swift in Sources */,
 				D81D5F4178AA45A0991E1C1B /* ResourceGathering.swift in Sources */,
 				D6DF3757A2C028A04ACF1AEB /* ScenarioDetail.swift in Sources */,
 				F088D73754F168CD181A7150 /* Survival.swift in Sources */,
 				8712CF952911F7A7EAE95D50 /* SwiftGOAPPlaygroundApp.swift in Sources */,
+				B78B7B7F7C2BCE4F7137D138 /* TraceView.swift in Sources */,
+				86917ACC8FDFAA0885DAC8BA /* TracedPlanner.swift in Sources */,
+				459EDD666136E5A8021A7A4B /* VisualizerScreen.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

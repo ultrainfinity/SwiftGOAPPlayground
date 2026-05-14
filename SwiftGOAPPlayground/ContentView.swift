@@ -1,19 +1,31 @@
 import SwiftUI
 
 /// Top-level scenario picker. Each card opens an interactive playground for
-/// that scenario.
+/// that scenario, with a "Visualize A* search" link at the bottom of every
+/// detail view.
 struct ContentView: View {
     var body: some View {
         NavigationStack {
             List {
                 Section {
-                    Text("Pick a scenario and watch the planner build a plan in real time. Toggle facts to see how the agent adapts.")
+                    Text("Pick a scenario and watch the planner build a plan in real time. Toggle facts to see how the agent adapts. Tap **Visualize A\\* search** on any screen to see the underlying expansion log with stats and on-path highlighting.")
                         .font(.callout)
                         .foregroundStyle(.secondary)
                         .listRowBackground(Color.clear)
                 }
 
                 Section("Scenarios") {
+                    NavigationLink {
+                        HelloGOAPView()
+                    } label: {
+                        ScenarioRow(
+                            icon: "cup.and.saucer.fill",
+                            tint: .brown,
+                            title: "Hello GOAP",
+                            subtitle: "Two facts, two actions — the smallest possible demo."
+                        )
+                    }
+
                     NavigationLink {
                         FEARCombatView()
                     } label: {
@@ -46,6 +58,17 @@ struct ContentView: View {
                             subtitle: "Multi-goal with max-utility selection."
                         )
                     }
+
+                    NavigationLink {
+                        DungeonExplorerView()
+                    } label: {
+                        ScenarioRow(
+                            icon: "door.right.hand.open",
+                            tint: .purple,
+                            title: "Dungeon Explorer",
+                            subtitle: "Dynamic action set — `actionsFor:` closure."
+                        )
+                    }
                 }
 
                 Section("About") {
@@ -54,6 +77,9 @@ struct ContentView: View {
                     }
                     Link(destination: URL(string: "https://ultrainfinity.github.io/SwiftGOAP/")!) {
                         Label("API documentation", systemImage: "book")
+                    }
+                    Link(destination: URL(string: "https://github.com/ultrainfinity/SwiftGOAPPlayground")!) {
+                        Label("This playground on GitHub", systemImage: "swift")
                     }
                 }
             }

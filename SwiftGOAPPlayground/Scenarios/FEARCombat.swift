@@ -94,7 +94,14 @@ struct FEARCombatView: View {
             goalLabel: goalLabel,
             goalIcon: "skull",
             goalTint: .red,
-            tagline: "The canonical Jeff Orkin example. Toggle facts and watch the plan rewire itself."
+            tagline: "The canonical Jeff Orkin example. Toggle facts and watch the plan rewire itself.",
+            visualizer: {
+                VisualizerScreen(
+                    title: "F.E.A.R. Combat",
+                    start: state, goal: goal, actions: actions,
+                    summarize: combatSummary
+                )
+            }
         ) {
             VStack(alignment: .leading, spacing: 12) {
                 Text("World").font(.headline)
@@ -112,26 +119,18 @@ struct FEARCombatView: View {
             PlanCard(
                 plan: plan,
                 stepLabel: { $0.name },
-                stepDetail: { action in
-                    "cost \(action.cost)"
-                }
+                stepDetail: { "cost \($0.cost)" }
             )
         } actionsContent: {
             ActionLibrary(
                 actions: actions,
-                preconditionsText: { booleanFactSummary($0.preconditions) },
-                effectsText: { booleanFactSummary($0.effects) }
+                preconditionsText: { booleanFactSummary($0.preconditions, facts: CombatFact.allCases) },
+                effectsText: { booleanFactSummary($0.effects, facts: CombatFact.allCases) }
             )
         }
     }
 }
 
-/// Renders a `BooleanWorldState` as a list of `Fact=true/false` strings for a
-/// given fact enum.
-func booleanFactSummary(_ s: BooleanWorldState) -> String {
-    let parts: [String] = CombatFact.allCases.compactMap { fact in
-        guard let v = s.get(fact) else { return nil }
-        return "\(fact.label) = \(v ? "true" : "false")"
-    }
-    return parts.isEmpty ? "(none)" : parts.joined(separator: " · ")
+func combatSummary(_ s: BooleanWorldState) -> String {
+    booleanFactSummary(s, facts: CombatFact.allCases)
 }
