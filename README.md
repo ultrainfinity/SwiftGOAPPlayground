@@ -4,7 +4,7 @@ An interactive iOS / iPadOS app that visualises how [SwiftGOAP](https://github.c
 
 ## What's inside
 
-**Five scenarios**, each demonstrating a different feature of SwiftGOAP:
+**Eight scenarios**, each demonstrating a different feature of SwiftGOAP:
 
 - **Hello GOAP** — the smallest possible demo. Two facts, two actions, one goal. The "if you understand this, you understand GOAP" starter.
 - **F.E.A.R. Combat** — the canonical Jeff Orkin example with `BooleanWorldState`. Pick up a gun, load it, optionally take cover, shoot. Flip *Has gun* off and watch a four-step plan materialise; flip *At cover* on and the planner swaps in a cheaper "snipe from cover" action.
@@ -12,13 +12,19 @@ An interactive iOS / iPadOS app that visualises how [SwiftGOAP](https://github.c
 - **Survival Loop** — three competing goals (hunger, thirst, fatigue) with dynamic priorities. Switch between `.priority` and `.maxUtility` selection strategies and compare the choices the planner makes.
 - **Dungeon Explorer** — uses SwiftGOAP's `actionsFor:` closure. "Walk to room X" actions are generated **per-state** based on the current room's neighbours — no precomputed action grid.
 
+Three more show what SwiftGOAP 0.2 added:
+
+- **Vault Heist** — `GOAPPlanner.search` and its `GOAPSearchReport`. Where `plan` answers "no plan" with `nil`, the report says whether the goal is out of reach or the search ran out of budget, how much work it did, how near it got and which actions never applied. Take the radio away and the thief reaches the loot and can go no further; squeeze the budget and the search stops short.
+- **Squad Assault** — hierarchical planning. To the top level "Engage" is one action; a `GOAPSubPlanner` expands it when the plan gets there, and "Arm" inside it is a sub-planner in turn. The plan is shown as a tree, next to what the top level thought it was getting. Jam the gun with no knife at hand and the expansion fails with a `GOAPHierarchyError`; switch recovery on and the level above plans around it.
+- **Night Watch** — `GOAPAgent`, the execution layer. A guard with three goals to keep is stepped tick by tick: put the lamp out and watch one search carry a four-step errand; bring an intruder in while the guard is walking and the more important goal takes over; report an action as failed and the agent leaves it out of its plans until the ban runs out. Every update is logged the way the agent describes it.
+
 Each scenario has four panels:
 - **World** — toggles, steppers, sliders for the current state.
 - **Plan** — the live `GOAPPlan` with step count, total cost, and the action sequence.
 - **A\* search visualizer** — a navigation link at the bottom of every scenario takes you to a chronological log of every state the planner expanded, with stats (expansions, max frontier size, closed-set size, wall-clock time), parent links, and on-path highlighting. **The point: make A\* not magic.**
 - **Action library** — every action available to the planner, with preconditions, effects, and cost spelled out.
 
-Plans recompute on every state change — no "run planning" button. The search is fast enough (microseconds) to do on every edit.
+Plans recompute on every state change — no "run planning" button. The search is fast enough (microseconds) to do on every edit. Night Watch is the one exception: an agent lives in time, so it has a Step button.
 
 ### A\* search visualizer
 
@@ -64,7 +70,7 @@ SwiftGOAPPlayground/
 ├── project.yml                       # xcodegen spec — regenerate proj if needed
 ├── SwiftGOAPPlayground/              # App sources
 │   ├── SwiftGOAPPlaygroundApp.swift  # @main
-│   ├── ContentView.swift             # scenario picker (5 entries)
+│   ├── ContentView.swift             # scenario picker (8 entries)
 │   ├── Models/
 │   │   └── TracedPlanner.swift       # A* with per-step trace recording
 │   ├── Scenarios/
@@ -72,7 +78,10 @@ SwiftGOAPPlayground/
 │   │   ├── FEARCombat.swift          # BooleanWorldState
 │   │   ├── ResourceGathering.swift   # RichWorldState + numeric goal
 │   │   ├── Survival.swift            # multi-goal + GoalSelectionStrategy
-│   │   └── DungeonExplorer.swift     # actionsFor: dynamic action set
+│   │   ├── DungeonExplorer.swift     # actionsFor: dynamic action set
+│   │   ├── VaultHeist.swift          # search + GOAPSearchReport
+│   │   ├── SquadAssault.swift        # sub-planners, planHierarchically
+│   │   └── NightWatch.swift          # GOAPAgent, stepped by hand
 │   ├── Views/
 │   │   ├── ScenarioDetail.swift      # shared layout shell
 │   │   ├── PlanCard.swift            # plan timeline display
@@ -111,6 +120,7 @@ Adding your own scenario takes about 50 lines of Swift:
    - Computes `plan` as `GOAPPlanner<…>().plan(...)`
    - Returns a `ScenarioDetail { worldContent } planContent: { … } actionsContent: { … }`
 5. Add a `NavigationLink` to `ContentView.swift`.
+6. Add the file to the Xcode project: drag it into the Scenarios group, or run `xcodegen generate`.
 
 That's the whole pattern. The shared views handle layout and rendering; you only write domain logic.
 
