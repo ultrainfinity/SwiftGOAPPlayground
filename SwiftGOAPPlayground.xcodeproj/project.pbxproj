@@ -23,6 +23,9 @@
 		DF52EF3800356CA4BA1266D3 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0FD165B978DD705BEC9D2DD7 /* ContentView.swift */; };
 		F088D73754F168CD181A7150 /* Survival.swift in Sources */ = {isa = PBXBuildFile; fileRef = B5E18184A1E8814386BD4F8C /* Survival.swift */; };
 		FBA2E44117918724B067D2F6 /* Preview Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = C9FB0D2B8628B61E5A8DBDA0 /* Preview Assets.xcassets */; };
+		163AC8F85D7FE5C5932340F5 /* NightWatch.swift in Sources */ = {isa = PBXBuildFile; fileRef = 836F51B89D636431AD8944CB /* NightWatch.swift */; };
+		3B2F95A45DFB5582C88FB419 /* SquadAssault.swift in Sources */ = {isa = PBXBuildFile; fileRef = A92F6B3D54EB49AAB8C6703F /* SquadAssault.swift */; };
+		5D051729CBE6482C521E00D2 /* VaultHeist.swift in Sources */ = {isa = PBXBuildFile; fileRef = 66EDF6E0194AA4D3A27B58C6 /* VaultHeist.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -42,6 +45,9 @@
 		B5E18184A1E8814386BD4F8C /* Survival.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Survival.swift; sourceTree = "<group>"; };
 		C9FB0D2B8628B61E5A8DBDA0 /* Preview Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = "Preview Assets.xcassets"; sourceTree = "<group>"; };
 		E58FF2351F3F1506BCF8B453 /* PlanCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlanCard.swift; sourceTree = "<group>"; };
+		836F51B89D636431AD8944CB /* NightWatch.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NightWatch.swift; sourceTree = "<group>"; };
+		A92F6B3D54EB49AAB8C6703F /* SquadAssault.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SquadAssault.swift; sourceTree = "<group>"; };
+		66EDF6E0194AA4D3A27B58C6 /* VaultHeist.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VaultHeist.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -120,8 +126,11 @@
 				4E255A16096EBEABE347CCC0 /* DungeonExplorer.swift */,
 				8469D30F4B3ED092848F7EA6 /* FEARCombat.swift */,
 				A0635F36E4E05599E7800179 /* HelloGOAP.swift */,
+				836F51B89D636431AD8944CB /* NightWatch.swift */,
 				086C9E5CFFBC73E15EB13C4B /* ResourceGathering.swift */,
+				A92F6B3D54EB49AAB8C6703F /* SquadAssault.swift */,
 				B5E18184A1E8814386BD4F8C /* Survival.swift */,
+				66EDF6E0194AA4D3A27B58C6 /* VaultHeist.swift */,
 			);
 			path = Scenarios;
 			sourceTree = "<group>";
@@ -212,6 +221,9 @@
 				D81D5F4178AA45A0991E1C1B /* ResourceGathering.swift in Sources */,
 				D6DF3757A2C028A04ACF1AEB /* ScenarioDetail.swift in Sources */,
 				F088D73754F168CD181A7150 /* Survival.swift in Sources */,
+				5D051729CBE6482C521E00D2 /* VaultHeist.swift in Sources */,
+				3B2F95A45DFB5582C88FB419 /* SquadAssault.swift in Sources */,
+				163AC8F85D7FE5C5932340F5 /* NightWatch.swift in Sources */,
 				8712CF952911F7A7EAE95D50 /* SwiftGOAPPlaygroundApp.swift in Sources */,
 				B78B7B7F7C2BCE4F7137D138 /* TraceView.swift in Sources */,
 				86917ACC8FDFAA0885DAC8BA /* TracedPlanner.swift in Sources */,

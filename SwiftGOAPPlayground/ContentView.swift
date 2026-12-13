@@ -71,6 +71,41 @@ struct ContentView: View {
                     }
                 }
 
+                Section("New in SwiftGOAP 0.2") {
+                    NavigationLink {
+                        VaultHeistView()
+                    } label: {
+                        ScenarioRow(
+                            icon: "shippingbox.fill",
+                            tint: .orange,
+                            title: "Vault Heist",
+                            subtitle: "Why there is no plan — the search report."
+                        )
+                    }
+
+                    NavigationLink {
+                        SquadAssaultView()
+                    } label: {
+                        ScenarioRow(
+                            icon: "person.3.fill",
+                            tint: .teal,
+                            title: "Squad Assault",
+                            subtitle: "A plan of plans — sub-planners and recovery."
+                        )
+                    }
+
+                    NavigationLink {
+                        NightWatchView()
+                    } label: {
+                        ScenarioRow(
+                            icon: "moon.stars.fill",
+                            tint: .indigo,
+                            title: "Night Watch",
+                            subtitle: "An agent that follows its plan, tick by tick."
+                        )
+                    }
+                }
+
                 Section("About") {
                     Link(destination: URL(string: "https://github.com/ultrainfinity/SwiftGOAP")!) {
                         Label("SwiftGOAP on GitHub", systemImage: "link")
