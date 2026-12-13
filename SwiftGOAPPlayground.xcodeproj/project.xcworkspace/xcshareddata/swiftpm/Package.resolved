@@ -6,8 +6,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/ultrainfinity/SwiftGOAP.git",
       "state" : {
-        "revision" : "127ce58a11987dd1608ec4b1589ad2e3f0657f75",
-        "version" : "0.1.0"
+        "revision" : "bc61b7cb068beca32c9c469e156c87efb45fad23",
+        "version" : "0.2.0"
       }
     }
   ],

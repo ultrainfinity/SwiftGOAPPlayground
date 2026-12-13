@@ -1,6 +1,20 @@
 import SwiftUI
 import SwiftGOAP
 
+/// What the explorer knows: which room it is in, as text, and three flags.
+enum DungeonFact: Int, RichFact {
+    case room, hasKey, hasTreasure, escaped
+
+    var kind: FactKind {
+        switch self {
+        case .room:                           return .text
+        case .hasKey, .hasTreasure, .escaped: return .bool
+        }
+    }
+
+    static let schema = RichSchema<DungeonFact>()
+}
+
 /// Demonstrates SwiftGOAP's `actionsFor:` closure overload — the planner
 /// asks the scenario "which actions are applicable from THIS state?" on every
 /// expansion, instead of taking a fixed action list up front.
@@ -39,75 +53,79 @@ struct DungeonExplorerView: View {
     @State private var hasKey: Bool = false
     @State private var hasTreasure: Bool = false
 
-    // World state derived from @State.
-    private var state: RichWorldState {
-        RichWorldState([
-            "room":        .text(currentRoom.rawValue),
-            "hasKey":      .bool(hasKey),
-            "hasTreasure": .bool(hasTreasure),
-            "escaped":     .bool(false)
-        ])
+    typealias World = RichWorldState<DungeonFact>
+
+    static func world(room: Room, hasKey: Bool, hasTreasure: Bool) -> World {
+        [
+            .room:        .text(room.rawValue),
+            .hasKey:      .bool(hasKey),
+            .hasTreasure: .bool(hasTreasure),
+            .escaped:     false
+        ]
     }
 
-    private let goal: [String: StateCondition] = [
-        "escaped": .equals(.bool(true))
-    ]
+    // World state derived from @State.
+    private var state: World {
+        Self.world(room: currentRoom, hasKey: hasKey, hasTreasure: hasTreasure)
+    }
 
-    /// Dynamic action generator — called by SwiftGOAP on every search node.
-    private func actionsFor(state: RichWorldState) -> [BasicAction<RichWorldState>] {
-        var actions: [BasicAction<RichWorldState>] = []
+    static let goal: RichConditions<DungeonFact> = [.escaped: true]
 
-        // Movement: emit one action per adjacent room.
-        if case .text(let roomName) = state.values["room"] ?? .text("entry"),
-           let here = Room(rawValue: roomName) {
-            for neighbor in Self.adjacency[here] ?? [] {
-                actions.append(BasicAction(
+    /// "Walk to X" for every room, made once. Conditions and effects are
+    /// resolved to places in the state when an action is created, so a
+    /// generator that is called on every search node hands out actions it
+    /// already has instead of building them again.
+    private static let walks: [Room: [BasicAction<World>]] = Dictionary(
+        uniqueKeysWithValues: Room.allCases.map { here in
+            (here, (adjacency[here] ?? []).map { neighbor in
+                BasicAction(
                     name: "Walk to \(neighbor.label)",
                     cost: 1,
-                    preconditions: ["room": .equals(.text(here.rawValue))],
-                    effects:       ["room": .set(.text(neighbor.rawValue))]
-                ))
-            }
+                    preconditions: [.room: .equals(.text(here.rawValue))],
+                    effects:       [.room: .set(.text(neighbor.rawValue))]
+                )
+            })
         }
+    )
 
-        // State-invariant actions: only relevant in specific rooms but emitted
-        // every time. The planner filters by preconditions.
-        actions.append(BasicAction(
+    /// State-invariant actions: only relevant in specific rooms but offered
+    /// every time. The planner filters by preconditions.
+    private static let everywhere: [BasicAction<World>] = [
+        BasicAction(
             name: "Pick up key",
             cost: 1,
-            preconditions: [
-                "room":   .equals(.text(Room.library.rawValue)),
-                "hasKey": .equals(.bool(false))
-            ],
-            effects: ["hasKey": .set(.bool(true))]
-        ))
-        actions.append(BasicAction(
+            preconditions: [.room: .equals(.text(Room.library.rawValue)), .hasKey: false],
+            effects: [.hasKey: true]
+        ),
+        BasicAction(
             name: "Take treasure",
             cost: 1,
             preconditions: [
-                "room":        .equals(.text(Room.vault.rawValue)),
-                "hasKey":      .equals(.bool(true)),
-                "hasTreasure": .equals(.bool(false))
+                .room:        .equals(.text(Room.vault.rawValue)),
+                .hasKey:      true,
+                .hasTreasure: false
             ],
-            effects: ["hasTreasure": .set(.bool(true))]
-        ))
-        actions.append(BasicAction(
+            effects: [.hasTreasure: true]
+        ),
+        BasicAction(
             name: "Escape",
             cost: 1,
-            preconditions: [
-                "room":        .equals(.text(Room.exit.rawValue)),
-                "hasTreasure": .equals(.bool(true))
-            ],
-            effects: ["escaped": .set(.bool(true))]
-        ))
+            preconditions: [.room: .equals(.text(Room.exit.rawValue)), .hasTreasure: true],
+            effects: [.escaped: true]
+        ),
+    ]
 
-        return actions
+    /// Dynamic action generator — called by SwiftGOAP on every search node.
+    /// Movement: one action per room adjacent to the one the state is in.
+    static func actionsFor(state: World) -> [BasicAction<World>] {
+        let here = Room(rawValue: state.text(.room) ?? Room.entry.rawValue)
+        return (here.flatMap { walks[$0] } ?? []) + everywhere
     }
 
-    private var plan: GOAPPlan<BasicAction<RichWorldState>>? {
-        GOAPPlanner<RichWorldState>().plan(
-            from: state, goal: goal,
-            actionsFor: { self.actionsFor(state: $0) }
+    private var plan: GOAPPlan<BasicAction<World>>? {
+        GOAPPlanner<World>().plan(
+            from: state, goal: Self.goal,
+            actionsFor: Self.actionsFor(state:)
         )
     }
 
@@ -121,8 +139,8 @@ struct DungeonExplorerView: View {
             visualizer: {
                 VisualizerScreenDynamic(
                     title: "Dungeon Explorer",
-                    start: state, goal: goal,
-                    actionsFor: { self.actionsFor(state: $0) },
+                    start: state, goal: Self.goal,
+                    actionsFor: Self.actionsFor(state:),
                     summarize: richSummary
                 )
             }
@@ -162,7 +180,7 @@ struct DungeonExplorerView: View {
             // Show the static actions visible from the current state. We
             // don't try to enumerate "every possible action ever" — the
             // dynamic-set is the entire point of the scenario.
-            let here = actionsFor(state: state)
+            let here = Self.actionsFor(state: state)
             ActionLibrary(
                 actions: here,
                 preconditionsText: { describeConditions($0.preconditions) },

@@ -1,61 +1,82 @@
 import SwiftUI
 import SwiftGOAP
 
+/// The facts of the scenario. A `RichWorldState` is laid out from this
+/// list: every fact is declared once, with the kind of value it holds, and
+/// `schema` is where that layout is worked out — once, so it has to be a
+/// `static let`.
+enum GatherFact: Int, RichFact {
+    case hasAxe, atForest, wood
+
+    var kind: FactKind {
+        switch self {
+        case .hasAxe, .atForest: return .bool
+        case .wood:              return .number
+        }
+    }
+
+    static let schema = RichSchema<GatherFact>()
+}
+
 /// Demonstrates `RichWorldState` — numeric facts (wood count) combined with
 /// boolean facts (hasAxe, atForest). The goal "wood ≥ N" exercises numeric
 /// conditions and `.add` effects.
 struct ResourceGatheringView: View {
+    typealias World = RichWorldState<GatherFact>
+
     @State private var hasAxe = false
     @State private var atForest = false
     @State private var wood = 0
     @State private var goalWood = 5
 
-    private var state: RichWorldState {
-        RichWorldState([
-            "hasAxe":   .bool(hasAxe),
-            "atForest": .bool(atForest),
-            "wood":     .integer(wood)
-        ])
+    static func world(hasAxe: Bool, atForest: Bool, wood: Int) -> World {
+        [.hasAxe: .bool(hasAxe), .atForest: .bool(atForest), .wood: .integer(wood)]
     }
 
-    private var actions: [BasicAction<RichWorldState>] {
-        [
-            BasicAction(
-                name: "Buy axe",
-                cost: 5,
-                preconditions: ["hasAxe": .equals(.bool(false))],
-                effects:       ["hasAxe": .set(.bool(true))]
-            ),
-            BasicAction(
-                name: "Walk to forest",
-                cost: 2,
-                preconditions: ["atForest": .equals(.bool(false))],
-                effects:       ["atForest": .set(.bool(true))]
-            ),
-            BasicAction(
-                name: "Chop tree",
-                cost: 1,
-                preconditions: [
-                    "hasAxe":   .equals(.bool(true)),
-                    "atForest": .equals(.bool(true))
-                ],
-                effects: ["wood": .add(1)]
-            ),
-            BasicAction(
-                name: "Forage branch",
-                cost: 3,
-                preconditions: ["atForest": .equals(.bool(true))],
-                effects:       ["wood": .add(1)]
-            ),
-        ]
+    private var state: World {
+        Self.world(hasAxe: hasAxe, atForest: atForest, wood: wood)
     }
 
-    private var goal: [String: StateCondition] {
-        ["wood": .greaterThanOrEqual(Double(goalWood))]
+    /// Made once: conditions and effects are resolved to places in the
+    /// state when an action is created, so that the planner does not look
+    /// facts up while it searches. A bare value means "equals it" in a
+    /// condition and "set to it" in an effect.
+    static let actions: [BasicAction<World>] = [
+        BasicAction(
+            name: "Buy axe",
+            cost: 5,
+            preconditions: [.hasAxe: false],
+            effects:       [.hasAxe: true]
+        ),
+        BasicAction(
+            name: "Walk to forest",
+            cost: 2,
+            preconditions: [.atForest: false],
+            effects:       [.atForest: true]
+        ),
+        BasicAction(
+            name: "Chop tree",
+            cost: 1,
+            preconditions: [.hasAxe: true, .atForest: true],
+            effects:       [.wood: .add(1)]
+        ),
+        BasicAction(
+            name: "Forage branch",
+            cost: 3,
+            preconditions: [.atForest: true],
+            effects:       [.wood: .add(1)]
+        ),
+    ]
+
+    static func goal(wood: Int) -> RichConditions<GatherFact> {
+        [.wood: .atLeast(Double(wood))]
     }
 
-    private var plan: GOAPPlan<BasicAction<RichWorldState>>? {
-        GOAPPlanner<RichWorldState>().plan(
+    private var actions: [BasicAction<World>] { Self.actions }
+    private var goal: RichConditions<GatherFact> { Self.goal(wood: goalWood) }
+
+    private var plan: GOAPPlan<BasicAction<World>>? {
+        GOAPPlanner<World>().plan(
             from: state, goal: goal, actions: actions
         )
     }
@@ -110,16 +131,19 @@ struct ResourceGatheringView: View {
     }
 }
 
-func describeConditions(_ conds: [String: StateCondition]) -> String {
+// Conditions and effects are compiled when they are made; `conditions` and
+// `effects` read them back as dictionaries, which is what a screen wants.
+
+func describeConditions<Fact: RichFact>(_ conds: RichConditions<Fact>) -> String {
     if conds.isEmpty { return "(none)" }
-    return conds.sorted { $0.key < $1.key }.map { key, cond in
+    return conds.conditions.map { (key: "\($0.key)", cond: $0.value) }.sorted { $0.key < $1.key }.map { key, cond in
         "\(key) \(describeCondition(cond))"
     }.joined(separator: " · ")
 }
 
-func describeEffects(_ effs: [String: StateEffect]) -> String {
+func describeEffects<Fact: RichFact>(_ effs: RichEffects<Fact>) -> String {
     if effs.isEmpty { return "(none)" }
-    return effs.sorted { $0.key < $1.key }.map { key, eff in
+    return effs.effects.map { (key: "\($0.key)", eff: $0.value) }.sorted { $0.key < $1.key }.map { key, eff in
         switch eff {
         case .set(let v):        return "\(key) := \(describeValue(v))"
         case .add(let d):        return "\(key) += \(formatNumber(d))"
@@ -153,9 +177,9 @@ func formatNumber(_ d: Double) -> String {
 }
 
 /// Compact one-line summary of a RichWorldState for use in the search-trace
-/// visualizer. Sorts keys for determinism.
-func richSummary(_ s: RichWorldState) -> String {
-    s.values.sorted { $0.key < $1.key }
+/// visualizer. Sorts facts by name for determinism.
+func richSummary<Fact: RichFact>(_ s: RichWorldState<Fact>) -> String {
+    s.values.map { (key: "\($0.key)", value: $0.value) }.sorted { $0.key < $1.key }
         .map { "\($0.key)=\(describeValue($0.value))" }
         .joined(separator: " · ")
 }

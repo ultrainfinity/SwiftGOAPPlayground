@@ -5,8 +5,12 @@ import SwiftGOAP
 /// search so the visualizer can show *how* the planner arrived at a plan,
 /// not just the plan itself.
 ///
-/// Algorithmically identical to `GOAPPlanner` in SwiftGOAP v0.1.0: A\* with
-/// closed set + reopen-on-better-g. Performance is intentionally slightly
+/// The same algorithm as SwiftGOAP's `GOAPPlanner`: A\* with closed set +
+/// reopen-on-better-g, returning a plan of the same cost. Its count of
+/// expansions is one more than `GOAPSearchStatistics.expandedNodes` from
+/// `GOAPPlanner.search`, which leaves out the goal state; and between states
+/// of equal f-score the two may pick a different one first, so now and then
+/// the counts differ by another state or two. Performance is intentionally slightly
 /// worse — the frontier is a linear scan for min-fScore so the per-step view
 /// is straightforward — but this only matters for the visualizer scenarios
 /// (≤100 expansions), not for production planning.
