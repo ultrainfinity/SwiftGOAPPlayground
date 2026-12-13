@@ -8,7 +8,7 @@ An interactive iOS / iPadOS app that visualises how [SwiftGOAP](https://github.c
 
 - **Hello GOAP** — the smallest possible demo. Two facts, two actions, one goal. The "if you understand this, you understand GOAP" starter.
 - **F.E.A.R. Combat** — the canonical Jeff Orkin example with `BooleanWorldState`. Pick up a gun, load it, optionally take cover, shoot. Flip *Has gun* off and watch a four-step plan materialise; flip *At cover* on and the planner swaps in a cheaper "snipe from cover" action.
-- **Resource Gathering** — `RichWorldState` with numeric facts. Set "Wood ≥ 5" as a goal and watch the agent figure out whether to buy an axe, walk to the forest, and chop, or just forage if cheaper.
+- **Resource Gathering** — `RichWorldState` with numeric facts, declared as an enum that says what kind of value each fact holds. Set "Wood ≥ 5" as a goal and watch the agent figure out whether to buy an axe, walk to the forest, and chop, or just forage if cheaper.
 - **Survival Loop** — three competing goals (hunger, thirst, fatigue) with dynamic priorities. Switch between `.priority` and `.maxUtility` selection strategies and compare the choices the planner makes.
 - **Dungeon Explorer** — uses SwiftGOAP's `actionsFor:` closure. "Walk to room X" actions are generated **per-state** based on the current room's neighbours — no precomputed action grid.
 
@@ -22,7 +22,7 @@ Plans recompute on every state change — no "run planning" button. The search i
 
 ### A\* search visualizer
 
-The visualizer is built on a `TracedPlanner` — an algorithmically-identical reimplementation of `GOAPPlanner` (closed set + reopen-on-better-g) that records every event:
+The visualizer is built on a `TracedPlanner` — the algorithm of `GOAPPlanner` written out again (A\* with a closed set and reopen-on-better-g) so that it can record every event:
 
 - `start` — initial state enqueued
 - `enqueued` — successor relaxed (gScore improved)
@@ -32,6 +32,8 @@ The visualizer is built on a `TracedPlanner` — an algorithmically-identical re
 - `no plan` — frontier exhausted without finding the goal
 
 Each row shows g-score, f-score, depth, parent index, and a compact state summary. Rows on the final plan path are highlighted; dead ends are dimmed. Useful for: explaining the cost of an inadmissible heuristic, debugging surprise re-expansions, comparing scenario complexity.
+
+Since 0.2.0 the library can report on a search itself: `GOAPPlanner.search` returns a `GOAPSearchReport` with the plan or the reason there is none, and statistics. It gives totals, not the event log, which is why the playground keeps a planner of its own. The two agree on the cost of the plan; the visualizer's count of expansions is one more than the report's `expandedNodes`, which leaves out the goal state, and can differ by another state or two where states tie on f-score.
 
 ## Running
 
@@ -51,9 +53,8 @@ First build takes ~30 seconds while Xcode resolves the SwiftGOAP dependency from
 
 ### Requirements
 
-- Xcode 15+ (Xcode 26 tested)
+- Xcode 16+ (Xcode 27 tested): SwiftGOAP 0.2.0 needs the Swift 6.0 toolchain
 - iOS 16.0+ Simulator or device
-- Swift 5.7+
 
 ## How it's wired up
 
@@ -83,7 +84,7 @@ SwiftGOAPPlayground/
 └── README.md
 ```
 
-SwiftGOAP is added as a **Swift Package Manager dependency** via Xcode — `File > Add Package Dependencies > URL: https://github.com/ultrainfinity/SwiftGOAP.git, from 0.1.0`. No manual cloning, no submodules.
+SwiftGOAP is added as a **Swift Package Manager dependency** via Xcode — `File > Add Package Dependencies > URL: https://github.com/ultrainfinity/SwiftGOAP.git, from 0.2.0`. No manual cloning, no submodules.
 
 Each scenario view holds its own `@State` for the world, derives the plan as a computed property (`var plan: GOAPPlan<…>? { planner.plan(...) }`), and re-renders when SwiftUI invalidates. The planner is stateless and cheap to construct per-render — no caching needed.
 
@@ -103,8 +104,8 @@ This rewrites `SwiftGOAPPlayground.xcodeproj` from `project.yml`. Safe to do any
 Adding your own scenario takes about 50 lines of Swift:
 
 1. Create `SwiftGOAPPlayground/Scenarios/MyThing.swift`.
-2. Declare your facts (an `Int`-backed enum for `BooleanWorldState`, or string keys for `RichWorldState`).
-3. Build a `[BasicAction<…>]` array.
+2. Declare your facts as an `Int`-backed enum. For `RichWorldState` the enum conforms to `RichFact`: it says what kind each fact is (`.bool`, `.number`, `.text`) and has one line, `static let schema = RichSchema<MyFact>()`.
+3. Build a `[BasicAction<…>]` array, once, as a `static let`: conditions and effects are resolved when an action is made.
 4. Wrap it in a `View` that:
    - Owns `@State` for each fact
    - Computes `plan` as `GOAPPlanner<…>().plan(...)`

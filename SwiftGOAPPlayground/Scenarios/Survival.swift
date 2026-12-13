@@ -1,12 +1,23 @@
 import SwiftUI
 import SwiftGOAP
 
+/// What the agent feels: three numbers, 0 to 100.
+enum Need: Int, RichFact {
+    case hunger, thirst, fatigue
+
+    var kind: FactKind { .number }
+
+    static let schema = RichSchema<Need>()
+}
+
 /// Multi-goal demo. The agent has competing pressures (hunger, thirst,
 /// fatigue) and a list of goals to manage them. Two selection strategies:
 ///   .priority   — first goal that has a plan, ordered by priority
 ///   .maxUtility — best `priority - planCost` across all goals
 /// Toggling the strategy live makes the trade-off concrete.
 struct SurvivalView: View {
+    typealias World = RichWorldState<Need>
+
     @State private var hunger = 60
     @State private var thirst = 30
     @State private var fatigue = 40
@@ -24,65 +35,70 @@ struct SurvivalView: View {
         }
     }
 
-    private var state: RichWorldState {
-        RichWorldState([
-            "hunger":  .integer(hunger),
-            "thirst":  .integer(thirst),
-            "fatigue": .integer(fatigue)
-        ])
+    static func world(hunger: Int, thirst: Int, fatigue: Int) -> World {
+        [.hunger: .integer(hunger), .thirst: .integer(thirst), .fatigue: .integer(fatigue)]
     }
 
-    private var actions: [BasicAction<RichWorldState>] {
-        [
-            BasicAction(
-                name: "Eat",
-                cost: 4,
-                preconditions: [:],
-                effects: ["hunger": .subtract(40)]
-            ),
-            BasicAction(
-                name: "Snack",
-                cost: 1,
-                preconditions: [:],
-                effects: ["hunger": .subtract(15)]
-            ),
-            BasicAction(
-                name: "Drink water",
-                cost: 1,
-                preconditions: [:],
-                effects: ["thirst": .subtract(30)]
-            ),
-            BasicAction(
-                name: "Sleep",
-                cost: 8,
-                preconditions: [:],
-                effects: ["fatigue": .subtract(50)]
-            ),
-            BasicAction(
-                name: "Nap",
-                cost: 2,
-                preconditions: [:],
-                effects: ["fatigue": .subtract(20)]
-            ),
-        ]
+    private var state: World {
+        Self.world(hunger: hunger, thirst: thirst, fatigue: fatigue)
     }
 
-    private var goals: [GOAPGoal<RichWorldState>] {
+    /// Made once; see `ResourceGatheringView.actions`.
+    static let actions: [BasicAction<World>] = [
+        BasicAction(
+            name: "Eat",
+            cost: 4,
+            preconditions: [:],
+            effects: [.hunger: .subtract(40)]
+        ),
+        BasicAction(
+            name: "Snack",
+            cost: 1,
+            preconditions: [:],
+            effects: [.hunger: .subtract(15)]
+        ),
+        BasicAction(
+            name: "Drink water",
+            cost: 1,
+            preconditions: [:],
+            effects: [.thirst: .subtract(30)]
+        ),
+        BasicAction(
+            name: "Sleep",
+            cost: 8,
+            preconditions: [:],
+            effects: [.fatigue: .subtract(50)]
+        ),
+        BasicAction(
+            name: "Nap",
+            cost: 2,
+            preconditions: [:],
+            effects: [.fatigue: .subtract(20)]
+        ),
+    ]
+
+    /// The goals never change; how much each matters does, with the stats.
+    static func goals(hunger: Int, thirst: Int, fatigue: Int) -> [GOAPGoal<World>] {
         [
             GOAPGoal(name: "Manage hunger",
-                     conditions: ["hunger": .lessThanOrEqual(30)],
+                     conditions: [.hunger: .atMost(30)],
                      priority: hunger > 70 ? 10 : 4),
             GOAPGoal(name: "Manage thirst",
-                     conditions: ["thirst": .lessThanOrEqual(20)],
+                     conditions: [.thirst: .atMost(20)],
                      priority: thirst > 70 ? 10 : 3),
             GOAPGoal(name: "Manage fatigue",
-                     conditions: ["fatigue": .lessThanOrEqual(20)],
+                     conditions: [.fatigue: .atMost(20)],
                      priority: fatigue > 70 ? 10 : 2),
         ]
     }
 
-    private var result: (goal: GOAPGoal<RichWorldState>, plan: GOAPPlan<BasicAction<RichWorldState>>)? {
-        GOAPPlanner<RichWorldState>().plan(
+    private var actions: [BasicAction<World>] { Self.actions }
+    private var goals: [GOAPGoal<World>] {
+        Self.goals(hunger: hunger, thirst: thirst, fatigue: fatigue)
+    }
+
+    private var result: (goal: GOAPGoal<World>, plan: GOAPPlan<BasicAction<World>>)? {
+        GOAPPlanner<World>().plan(
             from: state, goals: goals, actions: actions, selectingBy: strategy.goapValue
         )
     }
